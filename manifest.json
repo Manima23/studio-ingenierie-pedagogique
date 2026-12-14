@@ -1,0 +1,17 @@
+{
+  "name": "Ingénierie Pédagogique Studio IA",
+  "short_name": "Studio Pédago",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#f4f6fb",
+  "theme_color": "#4f46e5",
+  "description": "Application web gratuite d'ingénierie pédagogique et IA pour enseignants (6e à Terminale) — M. Manima Jerry Charle.",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
