@@ -7,39 +7,59 @@ export default async (req) => {
   }
 
   try {
-    const { prompt } = await req.json();
-    const apiKey = process.env.GEMINI_API_KEY;
+    const { prompt, expectJson } = await req.json();
+    const apiKey = (process.env.GEMINI_API_KEY || "").trim();
 
     if (!apiKey) {
-      return new Response(JSON.stringify({ error: "Variable GEMINI_API_KEY non configurée sur Netlify." }), {
+      return new Response(JSON.stringify({
+        error: "Variable GEMINI_API_KEY absente dans Netlify (vérifiez l'orthographe avec les deux tirets bas _)."
+      }), {
         status: 500,
         headers: { "Content-Type": "application/json" }
       });
     }
 
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }]
-        })
+    const models = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"];
+    let lastError = "Erreur inconnue";
+
+    for (const model of models) {
+      const body = {
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: expectJson
+          ? { responseMimeType: "application/json", temperature: 0.7 }
+          : { temperature: 0.7 }
+      };
+
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body)
+        }
+      );
+
+      const data = await res.json().catch(() => ({}));
+
+      if (res.ok) {
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (text) {
+          return new Response(JSON.stringify({ text, model }), {
+            status: 200,
+            headers: { "Content-Type": "application/json" }
+          });
+        }
+      } else {
+        lastError = data?.error?.message || `HTTP ${res.status} (${model})`;
+        // Si la clé API est invalide, inutile de tester les autres modèles
+        if (res.status === 400 || res.status === 401 || res.status === 403) {
+          break;
+        }
       }
-    );
-
-    const data = await res.json();
-    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-
-    if (!text) {
-      return new Response(JSON.stringify({ error: "Réponse vide du modèle IA." }), {
-        status: 502,
-        headers: { "Content-Type": "application/json" }
-      });
     }
 
-    return new Response(JSON.stringify({ text }), {
-      status: 200,
+    return new Response(JSON.stringify({ error: lastError }), {
+      status: 502,
       headers: { "Content-Type": "application/json" }
     });
   } catch (err) {
