@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Ingénierie Pédagogique Studio IA — Application Enseignants</title>
+  <meta name="description" content="Application web gratuite modèle Teachy : diapositives PPTX, quiz interactifs, cartes mentales, fiches APC et chatbot IA par M. Manima Jerry Charle." />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Librairie gratuite pour générer de VRAIS fichiers PowerPoint (.pptx) -->
+  <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js" defer></script>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-dark: #3730a3;
+      --primary-light: #eef2ff;
+      --teal: #0d9488;
+      --amber: #d97706;
+      --accent: #facc15;
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #059669;
+      --radius: 16px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 108px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+
+    /* Barre supérieure */
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(255,255,255,0.96); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1rem; color: var(--primary); }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 12px; background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: #fff; display: grid; place-items: center; font-size: 1.2rem; flex-shrink: 0;
+    }
+    .top-badges { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .install-pill {
+      background: linear-gradient(135deg, #10b981, #059669); color: #fff; font-weight: 700; font-size: 0.8rem;
+      padding: 7px 13px; border-radius: 12px; border: none; cursor: pointer;
+    }
+    .promo-pill {
+      background: var(--accent); color: #1e293b; font-weight: 700; font-size: 0.8rem;
+      padding: 7px 12px; border-radius: 12px; border: none; cursor: pointer;
+    }
+    .status-pill {
+      background: var(--primary-light); color: var(--primary); font-weight: 700; font-size: 0.78rem;
+      padding: 6px 11px; border-radius: 999px;
+    }
+    .profile-pill {
+      font-size: 0.76rem; color: var(--muted); background: #f1f5f9;
+      padding: 6px 11px; border-radius: 999px; text-decoration: none; font-weight: 600;
+    }
+
+    main { max-width: 1120px; margin: 0 auto; padding: 18px 14px; }
+    .hero { margin-bottom: 16px; }
+    .hero h1 { font-size: clamp(1.35rem, 3vw, 1.75rem); font-weight: 800; color: #0f172a; margin-bottom: 4px; letter-spacing: -0.02em; }
+    .hero p { color: var(--muted); font-size: 0.9rem; }
+
+    /* Recherche & Onglets */
+    .search-wrap { position: relative; margin: 14px 0; }
+    .search-wrap input {
+      width: 100%; padding: 13px 16px 13px 44px; border-radius: 14px;
+      border: 1.5px solid var(--border); background: #fff; font-size: 0.94rem; outline: none; transition: 0.2s;
+    }
+    .search-wrap input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79,70,229,0.12); }
+    .search-wrap span { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+
+    .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 14px; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      white-space: nowrap; padding: 9px 15px; border-radius: 12px; border: 1px solid var(--border);
+      background: #fff; color: var(--text); font-weight: 600; font-size: 0.85rem; cursor: pointer; transition: 0.2s;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Grilles & Cartes */
+    .section-title { font-size: 1.15rem; font-weight: 800; margin: 22px 0 12px; display: flex; align-items: center; gap: 8px; color: #1e293b; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 12px; }
+    .grid-wide { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; margin-bottom: 12px; }
+
+    .card {
+      background: var(--card); border: 1.5px solid var(--border); border-radius: var(--radius);
+      padding: 15px 12px; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+      position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 9px;
+      box-shadow: var(--shadow);
+    }
+    .card.wide { flex-direction: row; text-align: left; align-items: center; padding: 15px; }
+    .card:hover { transform: translateY(-2px); border-color: var(--primary); box-shadow: 0 10px 22px rgba(79,70,229,0.13); }
+    .card-icon {
+      width: 46px; height: 46px; border-radius: 14px; background: var(--primary-light);
+      display: grid; place-items: center; font-size: 1.35rem; flex-shrink: 0;
+    }
+    .card h3 { font-size: 0.9rem; font-weight: 700; color: var(--text); line-height: 1.25; }
+    .card p { font-size: 0.78rem; color: var(--muted); }
+    .badge {
+      position: absolute; top: 8px; right: 8px; font-size: 0.65rem; font-weight: 800;
+      padding: 2px 7px; border-radius: 999px;
+    }
+    .badge-new { background: #dcfce7; color: #166534; }
+    .badge-pop { background: #e0e7ff; color: #3730a3; }
+    .badge-real { background: #fef3c7; color: #92400e; }
+
+    /* Annuaire par discipline */
+    .ext-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+    .ext-card {
+      background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 14px;
+      display: flex; flex-direction: column; gap: 6px; box-shadow: var(--shadow);
+    }
+    .ext-card a { color: var(--primary); font-weight: 700; text-decoration: none; }
+    .ext-card a:hover { text-decoration: underline; }
+    .tag { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 8px; background: #f1f5f9; color: #334155; width: fit-content; }
+
+    /* Modales */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(3px); z-index: 100;
+      display: none; align-items: center; justify-content: center; padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; width: 100%; max-width: 860px; max-height: 92vh; overflow-y: auto;
+      border-radius: 22px; padding: 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.28);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; gap: 10px; }
+    .close-btn { background: #f1f5f9; border: none; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-size: 1.1rem; flex-shrink: 0; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    label { display: block; font-size: 0.78rem; font-weight: 700; margin-bottom: 4px; color: #334155; }
+    select, input[type="text"], input[type="password"], textarea {
+      width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 0.9rem; background: #fff;
+    }
+    select:focus, input:focus, textarea:focus { outline: none; border-color: var(--primary); }
+
+    .btn {
+      background: var(--primary); color: #fff; border: none; padding: 10px 15px; border-radius: 11px;
+      font-weight: 700; cursor: pointer; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 6px; transition: 0.15s;
+    }
+    .btn:hover { background: var(--primary-dark); }
+    .btn:disabled { opacity: 0.6; cursor: wait; }
+    .btn-success { background: #059669; }
+    .btn-success:hover { background: #047857; }
+    .btn-amber { background: #d97706; }
+    .btn-amber:hover { background: #b45309; }
+    .btn-secondary { background: #f1f5f9; color: var(--text); }
+    .btn-secondary:hover { background: #e2e8f0; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+    .mode-indicator {
+      margin-top: 12px; font-size: 0.78rem; font-weight: 700; padding: 7px 12px;
+      border-radius: 10px; display: none; line-height: 1.4;
+    }
+    .mode-ai { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .mode-local { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+
+    /* ====== ZONE RENDU RICHE PROFESSIONNEL (Fini le texte brut !) ====== */
+    .rich-output {
+      margin-top: 14px; display: none;
+      background: #ffffff; border: 1.5px solid var(--border); border-radius: 16px;
+      overflow: hidden; box-shadow: 0 6px 20px rgba(15,23,42,0.05);
+    }
+    .doc-banner {
+      background: linear-gradient(135deg, #1e3a8a, #4f46e5); color: #fff; padding: 16px 20px;
+    }
+    .doc-banner-kicker { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.85; font-weight: 700; }
+    .doc-banner h3 { font-size: 1.2rem; font-weight: 800; margin: 3px 0 6px; color: #fff; }
+    .doc-meta-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .doc-chip { background: rgba(255,255,255,0.18); padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; }
+    .doc-body { padding: 18px 20px; font-size: 0.93rem; color: #1e293b; }
+    .doc-body h2 { font-size: 1.06rem; color: #1e3a8a; margin: 16px 0 8px; padding-bottom: 5px; border-bottom: 2px solid #e0e7ff; font-weight: 800; }
+    .doc-body h3 { font-size: 0.96rem; color: #4f46e5; margin: 12px 0 5px; font-weight: 700; }
+    .doc-body p { margin-bottom: 8px; }
+    .doc-body ul, .doc-body ol { margin: 6px 0 10px 20px; }
+    .doc-body li { margin-bottom: 5px; }
+    .doc-body table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.86rem; }
+    .doc-body th { background: #1e293b; color: #fff; padding: 8px 10px; text-align: left; }
+    .doc-body td { border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top; }
+    .doc-body tr:nth-child(even) td { background: #f8fafc; }
+    .doc-body blockquote { background: #eff6ff; border-left: 4px solid #3b82f6; padding: 10px 14px; border-radius: 0 10px 10px 0; margin: 10px 0; font-style: italic; }
+
+    /* ====== VRAI LECTEUR DE DIAPOSITIVES 16:9 ====== */
+    .slide-deck { margin-top: 14px; }
+    .slide-stage {
+      aspect-ratio: 16 / 9; width: 100%; border-radius: 16px; overflow: hidden;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #4f46e5 100%);
+      color: #fff; padding: 26px 32px; display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; box-shadow: 0 12px 30px rgba(30,58,138,0.28);
+    }
+    .slide-stage.theme-teal { background: linear-gradient(135deg, #064e3b 0%, #0f766e 60%, #0284c7 100%); }
+    .slide-stage.theme-light { background: linear-gradient(135deg, #ffffff 0%, #eef2ff 100%); color: #0f172a; border: 2px solid #c7d2fe; }
+    .slide-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; font-weight: 700; opacity: 0.85; }
+    .slide-title { font-size: clamp(1.15rem, 2.6vw, 1.75rem); font-weight: 800; line-height: 1.2; margin: 8px 0 12px; }
+    .slide-bullets { list-style: none; display: flex; flex-direction: column; gap: 9px; font-size: clamp(0.84rem, 1.5vw, 1.02rem); }
+    .slide-bullets li { display: flex; align-items: flex-start; gap: 9px; }
+    .slide-bullets li::before { content: "▸"; color: #facc15; font-weight: 900; flex-shrink: 0; }
+    .slide-stage.theme-light .slide-bullets li::before { color: #4f46e5; }
+    .slide-callout {
+      margin-top: 10px; background: rgba(255,255,255,0.14); border-left: 4px solid #facc15;
+      padding: 8px 12px; border-radius: 0 10px 10px 0; font-size: 0.84rem;
+    }
+    .slide-stage.theme-light .slide-callout { background: #e0e7ff; border-left-color: #4f46e5; }
+    .slide-controls {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      margin-top: 12px; background: #f8fafc; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border);
+    }
+    .slide-notes {
+      margin-top: 10px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px;
+      padding: 10px 14px; font-size: 0.84rem; color: #78350f;
+    }
+    .slide-thumbs { display: flex; gap: 6px; overflow-x: auto; margin-top: 10px; padding-bottom: 4px; }
+    .slide-thumb {
+      min-width: 92px; padding: 6px 8px; border-radius: 8px; border: 1.5px solid var(--border);
+      background: #fff; font-size: 0.72rem; font-weight: 700; cursor: pointer; text-align: left;
+    }
+    .slide-thumb.active { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+
+    /* ====== VRAI QUIZ INTERACTIF ====== */
+    .quiz-box { margin-top: 14px; background: #f8fafc; border: 1.5px solid var(--border); border-radius: 16px; padding: 18px; }
+    .quiz-q { font-size: 1.05rem; font-weight: 800; color: #0f172a; margin: 8px 0 14px; }
+    .quiz-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .quiz-opt {
+      padding: 13px 14px; border-radius: 12px; border: 2px solid var(--border); background: #fff;
+      font-weight: 700; font-size: 0.9rem; text-align: left; cursor: pointer; transition: 0.15s;
+    }
+    .quiz-opt:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-light); }
+    .quiz-opt.correct { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+    .quiz-opt.wrong { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+    .quiz-feedback { margin-top: 12px; padding: 10px 14px; border-radius: 10px; font-size: 0.88rem; display: none; }
+
+    /* ====== VRAIE CARTE MENTALE VISUELLE ====== */
+    .mindmap-wrap { margin-top: 14px; background: #f8fafc; border: 1.5px solid var(--border); border-radius: 16px; padding: 18px; }
+    .mm-center {
+      background: linear-gradient(135deg, #1e3a8a, #4f46e5); color: #fff; padding: 14px 20px;
+      border-radius: 999px; font-weight: 800; font-size: 1.05rem; text-align: center; max-width: 420px; margin: 0 auto 18px;
+      box-shadow: 0 6px 16px rgba(79,70,229,0.28);
+    }
+    .mm-branches { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .mm-branch { background: #fff; border-radius: 14px; padding: 14px; border-top: 5px solid #4f46e5; box-shadow: var(--shadow); }
+    .mm-branch h4 { font-size: 0.94rem; font-weight: 800; margin-bottom: 8px; }
+    .mm-branch ul { margin-left: 16px; font-size: 0.84rem; color: #334155; }
+    .mm-branch li { margin-bottom: 4px; }
+
+    /* ====== FLASHCARDS, QUI SUIS-JE, MOTS MÊLÉS ====== */
+    .interactive-zone { margin-top: 14px; display: none; }
+    .flashcard {
+      background: linear-gradient(135deg, #eef2ff, #ffffff); border: 2px solid #818cf8; border-radius: 16px;
+      padding: 26px 20px; text-align: center; cursor: pointer; font-weight: 700; font-size: 1rem; margin-bottom: 10px;
+      min-height: 130px; display: flex; flex-direction: column; justify-content: center; align-items: center;
+      box-shadow: 0 8px 20px rgba(79,70,229,0.1);
+    }
+    .flashcard.flipped { background: linear-gradient(135deg, #ecfdf5, #ffffff); border-color: #10b981; color: #065f46; }
+    .clue-card {
+      background: #fff; border: 1.5px solid #e2e8f0; border-left: 5px solid #4f46e5;
+      border-radius: 10px; padding: 10px 14px; margin-bottom: 8px; font-size: 0.9rem;
+    }
+    .word-grid { display: inline-grid; grid-template-columns: repeat(10, 29px); gap: 3px; background: #cbd5e1; padding: 6px; border-radius: 10px; }
+    .word-cell { width: 29px; height: 29px; background: #fff; display: grid; place-items: center; font-weight: 800; font-size: 0.85rem; border-radius: 5px; cursor: pointer; user-select: none; }
+    .word-cell.picked { background: #fde047; color: #0f172a; }
+
+    /* Chatbot fixe en bas */
+    .chat-dock {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 80;
+      background: #fff; border-top: 1px solid var(--border); padding: 9px 12px;
+      box-shadow: 0 -6px 24px rgba(15,23,42,0.08);
+    }
+    .chat-inner { max-width: 960px; margin: 0 auto; display: flex; align-items: center; gap: 8px; }
+    .chat-avatar {
+      width: 40px; height: 40px; border-radius: 50%; background: #ecfeff; border: 2px solid #06b6d4;
+      display: grid; place-items: center; font-size: 1.25rem; cursor: pointer; flex-shrink: 0;
+    }
+    .chat-input {
+      flex: 1; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 999px; outline: none; font-size: 0.9rem;
+    }
+    .chat-panel {
+      position: fixed; bottom: 70px; right: 14px; width: min(420px, calc(100vw - 28px));
+      max-height: 62vh; background: #fff; border: 1px solid var(--border); border-radius: 18px;
+      box-shadow: 0 14px 40px rgba(15,23,42,0.18); z-index: 85; display: none; flex-direction: column; overflow: hidden;
+    }
+    .chat-panel.open { display: flex; }
+    .chat-header { background: var(--primary); color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+    .chat-messages { padding: 12px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 10px; font-size: 0.87rem; }
+    .msg { padding: 10px 12px; border-radius: 14px; max-width: 90%; white-space: pre-wrap; }
+    .msg.bot { background: #f1f5f9; align-self: flex-start; }
+    .msg.user { background: var(--primary); color: #fff; align-self: flex-end; }
+    .chat-quick { padding: 8px 12px; border-top: 1px solid var(--border); display: flex; gap: 6px; overflow-x: auto; }
+    .chip { font-size: 0.74rem; background: var(--primary-light); color: var(--primary); border: none; padding: 5px 10px; border-radius: 999px; cursor: pointer; white-space: nowrap; font-weight: 600; }
+
+    @media (max-width: 600px) {
+      .modal { padding: 16px; border-radius: 16px; }
+      .slide-stage { padding: 16px; aspect-ratio: auto; min-height: 240px; }
+      .profile-pill, .status-pill { display: none; }
+    }
+    @media print {
+      header, main, .chat-dock, .chat-panel, .modal-head, .form-grid, textarea, label, .btn-row, .mode-indicator, .slide-controls, .slide-thumbs { display: none !important; }
+      .modal-backdrop { position: static; background: #fff; padding: 0; }
+      .modal { max-height: none; box-shadow: none; padding: 0; max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-icon">🎓</div>
+    <div>
+      <div>Ingénierie Pédagogique</div>
+      <div style="font-size:0.71rem;font-weight:600;color:var(--muted);">Studio IA • M. Manima Jerry Charle</div>
+    </div>
+  </div>
+  <div class="top-badges">
+    <button id="installBtn" class="install-pill" onclick="installPWA()">📲 Installer l'app</button>
+    <button class="promo-pill" onclick="openApiModal()">⚙️ Clé API</button>
+    <div class="status-pill">∞ Gratuit</div>
+    <a class="profile-pill" href="mailto:jmanima4@gmail.com">✉ jmanima4@gmail.com</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Créer de vraies ressources pédagogiques avec IA</h1>
+    <p>Diapositives PowerPoint (.pptx), Quiz jouables, Cartes mentales, Fiches APC &amp; Jeux interactifs • 6e à Terminale (8–20 ans)</p>
+  </section>
+
+  <div class="search-wrap">
+    <span>🔍</span>
+    <input type="text" id="searchInput" placeholder="Rechercher un outil (Diapositives, Quiz, Carte mentale, Plan de leçon, Flashcards...)" oninput="renderTools()" />
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab-btn active" onclick="setTab('all', this)">✨ Toutes (44+)</button>
+    <button class="tab-btn" onclick="setTab('planifier', this)">📅 Planifier</button>
+    <button class="tab-btn" onclick="setTab('preparer', this)">📘 Préparer des cours</button>
+    <button class="tab-btn" onclick="setTab('jeux', this)">🎮 Jeux &amp; Engagement</button>
+    <button class="tab-btn" onclick="setTab('evaluer', this)">📝 Évaluer &amp; corriger</button>
+    <button class="tab-btn" onclick="setTab('disciplines', this)">🌍 Outils par discipline</button>
+  </div>
+
+  <div id="toolsContainer"></div>
+</main>
+
+<!-- Modal Générateur d'outil -->
+<div class="modal-backdrop" id="toolModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <h2 id="modalTitle" style="font-size:1.22rem;">Outil</h2>
+        <p id="modalDesc" style="font-size:0.83rem;color:var(--muted);"></p>
+      </div>
+      <button class="close-btn" onclick="closeModal('toolModal')">✕</button>
+    </div>
+
+    <div class="form-grid">
+      <div>
+        <label>Discipline</label>
+        <select id="fDiscipline">
+          <optgroup label="Sciences">
+            <option>Mathématiques</option><option>Physique</option><option>SVT</option>
+          </optgroup>
+          <optgroup label="Sciences Humaines">
+            <option>Histoire</option><option>Géographie</option><option>Français</option><option>Philosophie</option><option>Sciences économiques</option>
+          </optgroup>
+          <optgroup label="Arts &amp; Économie familiale">
+            <option>Musique</option><option>Art dramatique</option><option>Arts plastiques</option><option>Économie familiale</option>
+          </optgroup>
+          <optgroup label="Langues">
+            <option>Anglais</option><option>Espagnol</option><option>Allemand</option><option>Italien</option>
+          </optgroup>
+        </select>
+      </div>
+      <div>
+        <label>Niveau / Âge</label>
+        <select id="fLevel">
+          <option>6e (10-12 ans)</option><option>5e (12-13 ans)</option><option>4e (13-14 ans)</option>
+          <option>3e (14-15 ans)</option><option>Seconde (15-16 ans)</option><option>Première (16-17 ans)</option>
+          <option>Terminale (17-20 ans)</option><option>Primaire avancé (8-10 ans)</option>
+        </select>
+      </div>
+      <div>
+        <label>Approche pédagogique</label>
+        <select id="fApproach">
+          <option>Approche Par Compétences (APC)</option>
+          <option>Démarche d'investigation</option>
+          <option>Pédagogie de projet / active</option>
+          <option>Classe inversée / Hybride</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="margin-bottom:10px;">
+      <label>Thème, chapitre ou texte source (zéro donnée personnelle d'élève)</label>
+      <textarea id="fTopic" rows="2" placeholder="Ex. : La Guerre froide (1947-1991), Les circuits électriques, Le théorème de Pythagore..."></textarea>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn" id="genBtn" onclick="generateResource()">⚡ Générer l'outil</button>
+      <button class="btn btn-amber" id="pptxBtn" style="display:none;" onclick="exportPPTX()">📊 Télécharger PowerPoint (.pptx)</button>
+      <button class="btn btn-secondary" onclick="window.print()">🖨️ PDF / Imprimer</button>
+      <button class="btn btn-secondary" onclick="downloadWord()">📘 Word (.doc)</button>
+      <button class="btn btn-secondary" onclick="copyOutput()">📋 Copier</button>
+      <button class="btn btn-secondary" onclick="speakOutput()">🔊 Lire</button>
+    </div>
+
+    <div id="modeIndicator" class="mode-indicator"></div>
+    <div id="interactiveZone" class="interactive-zone"></div>
+    <div id="richOutput" class="rich-output"></div>
+  </div>
+</div>
+
+<!-- Modal Clé API -->
+<div class="modal-backdrop" id="apiModal">
+  <div class="modal" style="max-width:520px;">
+    <div class="modal-head">
+      <h2>⚙️ Configuration Clé API Gemini</h2>
+      <button class="close-btn" onclick="closeModal('apiModal')">✕</button>
+    </div>
+    <p style="font-size:0.85rem;color:var(--muted);margin-bottom:12px;">
+      Une clé Google AI Studio commence normalement par <strong>AIza...</strong>.<br />
+      Sur votre site Netlify publié, ajoutez-la dans <em>Environment variables</em> sous le nom exact <code>GEMINI_API_KEY</code>. Vous pouvez aussi la coller ici pour un test immédiat sur votre navigateur :
+    </p>
+    <label>Clé API Google AI Studio (AIza...)</label>
+    <input type="password" id="apiKeyInput" placeholder="AIzaSy..." />
+    <div class="btn-row">
+      <button class="btn" onclick="saveApiKey()">Enregistrer</button>
+      <a class="btn btn-secondary" href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Créer une clé gratuite ↗</a>
+    </div>
+  </div>
+</div>
+
+<!-- Fenêtre Chatbot -->
+<div class="chat-panel" id="chatPanel">
+  <div class="chat-header">
+    <span>🦜 Assistant Ingénierie Pédagogique</span>
+    <button style="background:none;border:none;color:#fff;cursor:pointer;font-size:1.1rem;" onclick="toggleChat()">✕</button>
+  </div>
+  <div class="chat-messages" id="chatMessages">
+    <div class="msg bot">Bonjour ! Je suis votre assistant gratuit d'ingénierie pédagogique. Cliquez sur un outil visuel (Diapositives PowerPoint, Quiz en direct, Carte mentale, Flashcards...) ou posez-moi une question.</div>
+  </div>
+  <div class="chat-quick">
+    <button class="chip" onclick="sendQuick('Quels outils gratuits pour les Sciences ?')">Outils Sciences</button>
+    <button class="chip" onclick="sendQuick('Comment rédiger un prompt R.C.O.F.C. ?')">Méthode Prompt</button>
+    <button class="chip" onclick="sendQuick('Structure d\\'une leçon APC')">Modèle APC</button>
+    <button class="chip" onclick="sendQuick('Outils gratuits pour les Langues')">Outils Langues</button>
+  </div>
+</div>
+
+<div class="chat-dock">
+  <div class="chat-inner">
+    <div class="chat-avatar" title="Ouvrir le chatbot" onclick="toggleChat()">🦜</div>
+    <input type="text" class="chat-input" id="chatInput" placeholder="Écrivez un message à l'assistant IA pédagogique..." onkeydown="if(event.key==='Enter') sendChat()" />
+    <button class="btn btn-secondary" title="Dictée vocale" onclick="startVoice()">🎤</button>
+    <button class="btn" onclick="sendChat()">Envoyer</button>
+  </div>
+</div>
+
+<script>
+/* ====== 1. PWA & MOBILE ====== */
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+});
+
+async function installPWA() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    if (outcome === 'accepted') document.getElementById('installBtn').textContent = '✅ Installée';
+  } else {
+    alert("Pour installer l'application sur téléphone ou PC :\n• Android (Chrome) : Menu ⋮ en haut à droite → « Installer l'application » ou « Ajouter à l'écran d'accueil ».\n• iPhone (Safari) : Bouton Partager ↑ → « Sur l'écran d'accueil ».\n• PC (Chrome / Edge) : Icône d'installation à droite de la barre d'adresse.");
+  }
+}
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
+
+/* ====== 2. CATALOGUE DES OUTILS ====== */
+const TOOLS = [
+  // Planifier
+  { id:'planification', cat:'planifier', wide:true, icon:'📅', title:'Planification', desc:'Progression structurée en tableau (semaines, trimestres ou séquence complète).' },
+  { id:'sequence', cat:'planifier', icon:'🗂️', title:'Séquence pédagogique', desc:'Séquence multi-séances complète alignée APC.' },
+  { id:'transposition', cat:'planifier', icon:'📒', title:'Transposition didactique', desc:'Adapter un savoir savant à l\'âge des élèves (8-20 ans).' },
+  { id:'inclusif', cat:'planifier', icon:'🧑‍💻', title:'Plan de cours inclusif', desc:'Adaptations DYS, différenciation et besoins spécifiques.' },
+
+  // Préparer des cours
+  { id:'plan_lecon', cat:'preparer', wide:true, icon:'📁', title:'Plan de leçon', desc:'Feuille de route APC mise en page et prête à imprimer.' },
+  { id:'diapos', cat:'preparer', icon:'🎞️', title:'Présentation de diapositives', badge:'PPTX', badgeType:'real', desc:'Vrai diaporama interactif 16:9 + export PowerPoint (.pptx).' },
+  { id:'resume_sujet', cat:'preparer', icon:'📝', title:'Résumé du sujet', desc:'Trace écrite claire et synthétique pour le cahier.' },
+  { id:'carte_mentale', cat:'preparer', icon:'🧠', title:'Carte mentale', badge:'Visuel', badgeType:'real', desc:'Vraie carte mentale visuelle colorée en branches.' },
+  { id:'texte_comp', cat:'preparer', icon:'📄', title:'Texte complémentaire', desc:'Document d\'appui calibré au niveau de lecture.' },
+  { id:'tableau', cat:'preparer', icon:'📊', title:'Tableau comparatif', desc:'Tableau de synthèse croisée prêt à projeter.' },
+  { id:'tbi', cat:'preparer', icon:'🖥️', title:'Tableau Blanc Interactif', desc:'Scénario d\'animation visuelle sur TBI/écran.' },
+  { id:'exemples', cat:'preparer', icon:'🗣️', title:'Exemples contextualisés', desc:'Illustrations ancrées dans le quotidien des élèves.' },
+  { id:'pertinent', cat:'preparer', icon:'💡', title:'Rendez-le pertinent', desc:'Relier le chapitre aux métiers et enjeux actuels.' },
+  { id:'reecriture', cat:'preparer', icon:'✏️', title:'Réécriture de texte', desc:'Simplifier ou enrichir un texte sur 3 niveaux.' },
+  { id:'resume_texte', cat:'preparer', icon:'📑', title:'Résumé du texte', desc:'Extraction des idées directrices et mots-clés.' },
+  { id:'audio', cat:'preparer', icon:'🔊', title:'Générateur audio', desc:'Script de capsule audio + lecture vocale intégrée.' },
+  { id:'youtube', cat:'preparer', icon:'▶️', title:'Résumé vidéo YouTube', desc:'Fiche d\'exploitation pédagogique d\'une capsule vidéo.' },
+  { id:'idees_act', cat:'preparer', icon:'✂️', title:'Idées d\'activités', desc:'5 activités actives de 10 à 30 minutes.' },
+
+  // Jeux et Engagement
+  { id:'quiz_direct', cat:'jeux', icon:'🎯', title:'Quiz en direct', badge:'Jouable', badgeType:'new', desc:'Vrai quiz interactif jouable avec score et correction.' },
+  { id:'qui_suis_je', cat:'jeux', icon:'🔎', title:'Qui suis-je ?', badge:'Jouable', badgeType:'new', desc:'Vraie devinette interactive à 5 indices progressifs.' },
+  { id:'video_inter', cat:'jeux', icon:'🎬', title:'Vidéo interactive', desc:'Scénario de pauses et questions (H5P / Edpuzzle).' },
+  { id:'simulations', cat:'jeux', icon:'🧪', title:'Simulations interactives', desc:'Protocole de laboratoire virtuel (PhET / GeoGebra).' },
+  { id:'image_inter', cat:'jeux', icon:'🖼️', title:'Image interactive', desc:'6 points cliquables pour carte, schéma ou œuvre (Genially).' },
+  { id:'flashcards', cat:'jeux', icon:'🃏', title:'Flashcards', badge:'Jouable', badgeType:'new', desc:'Vraies cartes recto-verso retournables.' },
+  { id:'tuteur', cat:'jeux', icon:'✨', title:'Tuteur de Révision', desc:'Guide socratique de révision autonome avant examen.' },
+  { id:'jeux_edu', cat:'jeux', icon:'🎲', title:'Jeux éducatifs', desc:'Règles complètes d\'un jeu de plateau ou de rôle.' },
+  { id:'musiques', cat:'jeux', icon:'🎵', title:'Musiques pour enseigner', desc:'Paroles mnémotechniques rythmées pour mémoriser.' },
+  { id:'dynamique', cat:'jeux', icon:'🧊', title:'Dynamique de classe', desc:'Brise-glace et travail collaboratif en îlots.' },
+  { id:'mots_croises', cat:'jeux', icon:'🧩', title:'Mots croisés', desc:'Définitions et grille lexicale disciplinaire.' },
+  { id:'mots_meles', cat:'jeux', icon:'🔤', title:'Mots mêlés', badge:'Jouable', badgeType:'new', desc:'Grille 10x10 interactive cliquable.' },
+  { id:'bingo', cat:'jeux', icon:'🎟️', title:'Bingo pédagogique', desc:'Grille 3x3 de révision collective.' },
+  { id:'memoire', cat:'jeux', icon:'🧠', title:'Jeu de Mémoire', desc:'Paires notions / définitions à associer.' },
+  { id:'morpion', cat:'jeux', icon:'#️⃣', title:'Questions en morpion', desc:'9 défis rapides en grille 3x3 pour équipes.' },
+  { id:'sudoku', cat:'jeux', icon:'🔢', title:'Sudoku éducatif', desc:'Logique et révision symbolique.' },
+  { id:'texte_trous', cat:'jeux', icon:'🅰️', title:'Textes à trous', badge:'Jouable', badgeType:'new', desc:'Exercice interactif auto-corrigé.' },
+
+  // Évaluer et corriger
+  { id:'devoirs', cat:'evaluer', wide:true, icon:'⭐', title:'Devoirs & Examens', desc:'Sujets complets, corrigés détaillés et grilles de notation sur 20.' },
+  { id:'examen', cat:'evaluer', icon:'📃', title:'Examen', desc:'Épreuve sommative structurée avec barème sur 20.' },
+  { id:'examen_blanc', cat:'evaluer', icon:'💯', title:'Examen blanc', desc:'Sujet type BEPC/Baccalauréat complet + corrigé.' },
+  { id:'quiz_eval', cat:'evaluer', icon:'✅', title:'Quiz évaluatif', badge:'Jouable', badgeType:'new', desc:'QCM formatif interactif avec explications.' },
+  { id:'fiche_exo', cat:'evaluer', icon:'🧩', title:'Fiche d\'exercices', desc:'3 niveaux : application, entraînement, approfondissement.' },
+  { id:'diagnostique', cat:'evaluer', icon:'🩺', title:'Évaluation diagnostique', desc:'Test rapide des prérequis en début de chapitre.' },
+  { id:'q_texte', cat:'evaluer', icon:'📖', title:'Questions sur un texte', desc:'Compréhension littérale, inférentielle et critique.' },
+  { id:'q_pdf', cat:'evaluer', icon:'📕', title:'Questions sur un PDF', desc:'Exploitation guidée d\'un document source.' },
+  { id:'q_bloom', cat:'evaluer', icon:'🔺', title:'Questions taxonomie Bloom', desc:'6 questions progressives (Mémoriser à Créer).' },
+  { id:'dissertation', cat:'evaluer', icon:'✒️', title:'Dissertation', desc:'Sujet, problématique, plan détaillé et barème sur 20.' }
+];
+
+const DISCIPLINE_LINKS = [
+  { pole:'Sciences', name:'GeoGebra', url:'https://www.geogebra.org', desc:'Géométrie dynamique, algèbre et 3D (100 % gratuit).' },
+  { pole:'Sciences', name:'PhET Simulations', url:'https://phet.colorado.edu/fr/', desc:'Expériences virtuelles Physique, Chimie, SVT & Maths.' },
+  { pole:'Sciences', name:'Desmos', url:'https://www.desmos.com', desc:'Calculatrice graphique et activités interactives.' },
+  { pole:'Sciences', name:'Khan Academy', url:'https://fr.khanacademy.org', desc:'Exercices de remédiation gratuits du primaire au lycée.' },
+  { pole:'Sciences Humaines', name:'NotebookLM', url:'https://notebooklm.google.com', desc:'Analyse documentaire sourcée et résumés audio.' },
+  { pole:'Sciences Humaines', name:'uMap (OpenStreetMap)', url:'https://umap.openstreetmap.fr', desc:'Cartes géographiques interactives gratuites.' },
+  { pole:'Sciences Humaines', name:'TimelineJS', url:'https://timeline.knightlab.com', desc:'Frises chronologiques interactives multimédias.' },
+  { pole:'Arts & Éco. familiale', name:'Chrome Music Lab', url:'https://musiclab.chromeexperiments.com', desc:'Création musicale visuelle et rythmique gratuite.' },
+  { pole:'Arts & Éco. familiale', name:'BandLab Education', url:'https://edu.bandlab.com', desc:'Studio audio collaboratif pour musique et théâtre.' },
+  { pole:'Arts & Éco. familiale', name:'Canva Éducation', url:'https://www.canva.com/fr_fr/education/', desc:'Infographies, diapos et fiches d\'économie familiale.' },
+  { pole:'Langues', name:'Forvo', url:'https://fr.forvo.com', desc:'Prononciation native (Anglais, Espagnol, Allemand, Italien).' },
+  { pole:'Langues', name:'Edpuzzle', url:'https://edpuzzle.com', desc:'Vidéos authentiques avec questions de compréhension orale.' },
+  { pole:'Langues', name:'Wordwall', url:'https://wordwall.net/fr', desc:'Jeux lexicaux et grammaticaux interactifs.' },
+  { pole:'E-learning & LMS', name:'Google Classroom', url:'https://classroom.google.com', desc:'Gestion de classe hybride et suivi des devoirs.' },
+  { pole:'E-learning & LMS', name:'Moodle & H5P', url:'https://h5p.org', desc:'Plateforme LMS complète avec activités HTML5 interactives.' }
+];
+
+let activeTab = 'all';
+let currentTool = null;
+let currentSlidesData = null;
+let currentSlideIdx = 0;
+let currentSlideTheme = '';
+let lastPlainText = '';
+
+function setTab(tab, el) {
+  activeTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderTools();
+}
+
+function renderTools() {
+  const q = document.getElementById('searchInput').value.toLowerCase().trim();
+  const container = document.getElementById('toolsContainer');
+  container.innerHTML = '';
+
+  if (activeTab === 'disciplines') {
+    const groups = ['Sciences', 'Sciences Humaines', 'Arts & Éco. familiale', 'Langues', 'E-learning & LMS'];
+    groups.forEach(g => {
+      const items = DISCIPLINE_LINKS.filter(x => x.pole === g && (x.name.toLowerCase().includes(q) || x.desc.toLowerCase().includes(q)));
+      if (!items.length) return;
+      container.innerHTML += `<h2 class="section-title">🌍 ${g}</h2><div class="ext-grid">` +
+        items.map(i => `<div class="ext-card"><span class="tag">${i.pole}</span><a href="${i.url}" target="_blank" rel="noopener">${i.name} ↗</a><p style="font-size:0.83rem;color:var(--muted);">${i.desc}</p></div>`).join('') +
+        `</div>`;
+    });
+    return;
+  }
+
+  const sections = [
+    { key:'planifier', label:'📅 Planifier' },
+    { key:'preparer', label:'📘 Préparer des cours' },
+    { key:'jeux', label:'🎮 Jeux et Engagement' },
+    { key:'evaluer', label:'📝 Évaluer et corriger' }
+  ];
+
+  sections.forEach(sec => {
+    if (activeTab !== 'all' && activeTab !== sec.key) return;
+    const filtered = TOOLS.filter(t => t.cat === sec.key && (t.title.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q)));
+    if (!filtered.length) return;
+
+    const wideItems = filtered.filter(t => t.wide);
+    const normItems = filtered.filter(t => !t.wide);
+
+    let html = `<h2 class="section-title">${sec.label}</h2>`;
+    if (wideItems.length) html += `<div class="grid-wide">` + wideItems.map(t => cardHTML(t, true)).join('') + `</div>`;
+    if (normItems.length) html += `<div class="grid">` + normItems.map(t => cardHTML(t, false)).join('') + `</div>`;
+    container.innerHTML += html;
+  });
+}
+
+function cardHTML(t, isWide) {
+  const bClass = t.badgeType === 'real' ? 'badge-real' : (t.badgeType === 'new' ? 'badge-new' : 'badge-pop');
+  const badge = t.badge ? `<span class="badge ${bClass}">${t.badge}</span>` : '';
+  return `<div class="card ${isWide?'wide':''}" onclick="openTool('${t.id}')">
+    ${badge}
+    <div class="card-icon">${t.icon}</div>
+    <div><h3>${t.title}</h3>${isWide ? `<p>${t.desc}</p>` : ''}</div>
+  </div>`;
+}
+
+function openTool(id) {
+  currentTool = TOOLS.find(t => t.id === id);
+  currentSlidesData = null;
+  lastPlainText = '';
+  document.getElementById('modalTitle').textContent = `${currentTool.icon} ${currentTool.title}`;
+  document.getElementById('modalDesc').textContent = currentTool.desc;
+  document.getElementById('pptxBtn').style.display = 'none';
+  document.getElementById('richOutput').style.display = 'none';
+  document.getElementById('interactiveZone').style.display = 'none';
+  document.getElementById('modeIndicator').style.display = 'none';
+  document.getElementById('toolModal').classList.add('open');
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function openApiModal() {
+  document.getElementById('apiKeyInput').value = localStorage.getItem('gemini_api_key') || '';
+  document.getElementById('apiModal').classList.add('open');
+}
+function saveApiKey() {
+  localStorage.setItem('gemini_api_key', document.getElementById('apiKeyInput').value.trim());
+  closeModal('apiModal');
+  alert('Clé enregistrée ! Testez maintenant la génération.');
+}
+
+/* ====== 3. MOTEUR IA UNIFIÉ AVEC DIAGNOSTIC CLAIR ====== */
+async function callAI(prompt, expectJson = false) {
+  let diag = '';
+
+  if (location.protocol.startsWith('http')) {
+    try {
+      const res = await fetch('/.netlify/functions/ai', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt, expectJson })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.text) return { source: 'netlify', text: data.text };
+      diag = data.error || `Serveur Netlify (${res.status})`;
+    } catch (e) {
+      diag = 'Fonction serveur non publiée';
+    }
+  }
+
+  const localKey = localStorage.getItem('gemini_api_key');
+  if (localKey) {
+    for (const model of ['gemini-2.5-flash', 'gemini-2.0-flash']) {
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(localKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: expectJson ? { responseMimeType: "application/json" } : {}
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (res.ok && text) return { source: 'local-key', text };
+        diag = data?.error?.message || `API (${res.status})`;
+        if (res.status === 400 || res.status === 403) break;
+      } catch (e) {}
+    }
+  }
+
+  return { source: 'offline', text: null, diag };
+}
+
+function safeParseJSON(raw) {
+  if (!raw) return null;
+  try {
+    const cleaned = raw.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim();
+    return JSON.parse(cleaned);
+  } catch (e) {
+    const m = raw.match(/\{[\s\S]*\}/);
+    if (m) { try { return JSON.parse(m[0]); } catch (e2) {} }
+    return null;
+  }
+}
+
+/* ====== 4. GÉNÉRATEUR PRINCIPAL PAR TYPE D'OUTIL RÉEL ====== */
+async function generateResource() {
+  const disc = document.getElementById('fDiscipline').value;
+  const lvl = document.getElementById('fLevel').value;
+  const app = document.getElementById('fApproach').value;
+  const topic = document.getElementById('fTopic').value.trim() || `Notion essentielle de ${disc}`;
+  const rich = document.getElementById('richOutput');
+  const iz = document.getElementById('interactiveZone');
+  const mi = document.getElementById('modeIndicator');
+  const btn = document.getElementById('genBtn');
+  const pptxBtn = document.getElementById('pptxBtn');
+
+  iz.style.display = 'none'; iz.innerHTML = '';
+  rich.style.display = 'none'; rich.innerHTML = '';
+  pptxBtn.style.display = 'none';
+  mi.className = 'mode-indicator mode-ai';
+  mi.textContent = '⏳ Génération de votre outil pédagogique en cours...';
+  mi.style.display = 'block';
+  btn.disabled = true;
+
+  const isSlides = currentTool.id === 'diapos';
+  const isQuiz = currentTool.id === 'quiz_direct' || currentTool.id === 'quiz_eval';
+  const isMindmap = currentTool.id === 'carte_mentale';
+  const isFlashcards = currentTool.id === 'flashcards';
+  const isQuiSuisJe = currentTool.id === 'qui_suis_je';
+
+  let prompt = '';
+  let expectJson = false;
+
+  if (isSlides) {
+    expectJson = true;
+    prompt = `Tu es un expert en ingénierie pédagogique. Crée une vraie présentation de 6 diapositives en français sur "${topic}" en ${disc} pour une classe de ${lvl} (${app}). Réponds UNIQUEMENT en JSON valide de cette forme exacte : {"deckTitle":"Titre","slides":[{"title":"Titre court","bullets":["Point 1","Point 2","Point 3","Point 4"],"callout":"Idée clé ou exemple concret","notes":"Notes orales de l'enseignant (2 phrases)"}]}`;
+  } else if (isQuiz) {
+    expectJson = true;
+    prompt = `Tu es un expert en ingénierie pédagogique. Crée un quiz interactif de 5 questions QCM en français sur "${topic}" en ${disc} pour une classe de ${lvl}. Réponds UNIQUEMENT en JSON valide : {"title":"Titre du quiz","questions":[{"q":"Question ?","options":["Choix A","Choix B","Choix C","Choix D"],"answerIndex":0,"explanation":"Explication courte"}]}`;
+  } else if (isMindmap) {
+    expectJson = true;
+    prompt = `Tu es un expert en ingénierie pédagogique. Crée une carte mentale structurée en français sur "${topic}" en ${disc} pour une classe de ${lvl}. Réponds UNIQUEMENT en JSON valide : {"center":"Thème central","branches":[{"title":"Branche 1","items":["Sous-idée 1","Sous-idée 2","Sous-idée 3"]}]}` + " (fournis 4 à 6 branches).";
+  } else if (isFlashcards) {
+    expectJson = true;
+    prompt = `Tu es un expert en ingénierie pédagogique. Crée 6 flashcards de révision en français sur "${topic}" en ${disc} pour une classe de ${lvl}. Réponds UNIQUEMENT en JSON valide : {"cards":[{"q":"Question recto","a":"Réponse verso précise"}]}`;
+  } else if (isQuiSuisJe) {
+    expectJson = true;
+    prompt = `Crée un jeu "Qui suis-je ?" en français sur "${topic}" (${disc}, ${lvl}) avec 5 indices progressifs (du plus difficile 5 pts au plus facile 1 pt). Réponds UNIQUEMENT en JSON valide : {"answer":"Réponse exacte","clues":["Indice 1 (5 pts)","Indice 2 (4 pts)","Indice 3 (3 pts)","Indice 4 (2 pts)","Indice 5 (1 pt)"],"summary":"Explication pédagogique courte"}`;
+  } else {
+    prompt = `Agis comme un expert en ingénierie pédagogique. Outil : ${currentTool.title} (${currentTool.desc}). Discipline : ${disc}. Niveau : ${lvl}. Approche : ${app}. Sujet : "${topic}".
+Rédige en français une vraie ressource prête pour la classe, structurée proprement avec des titres (##), des listes à puces et un tableau Markdown si pertinent (surtout pour Planification, Tableau comparatif, Grille ou Barème). N'utilise JAMAIS de lignes de signes "====" ni de texte générique vide : produis un vrai contenu disciplinaire précis, fiable et adapté à l'âge des élèves.`;
+  }
+
+  const aiRes = await callAI(prompt, expectJson);
+  btn.disabled = false;
+
+  if (aiRes.source === 'netlify' || aiRes.source === 'local-key') {
+    mi.className = 'mode-indicator mode-ai';
+    mi.textContent = aiRes.source === 'netlify'
+      ? '✅ Généré en temps réel par l\'IA (Serveur Netlify)'
+      : '✅ Généré en temps réel par votre clé API Gemini';
+  } else {
+    mi.className = 'mode-indicator mode-local';
+    const extra = aiRes.diag ? ` — Info technique : ${aiRes.diag}` : '';
+    mi.textContent = `⚡ Mode hors-ligne gratuit actif (publiez le site + clé AIza... dans GEMINI_API_KEY pour l'IA en direct)${extra}`;
+  }
+
+  // Rendu de l'outil réel correspondant
+  if (isSlides) {
+    const data = safeParseJSON(aiRes.text) || fallbackSlides(disc, lvl, app, topic);
+    renderSlideDeck(data, disc, lvl);
+  } else if (isQuiz) {
+    const data = safeParseJSON(aiRes.text) || fallbackQuiz(disc, lvl, topic);
+    renderInteractiveQuiz(data);
+  } else if (isMindmap) {
+    const data = safeParseJSON(aiRes.text) || fallbackMindmap(disc, lvl, topic);
+    renderMindmap(data);
+  } else if (isFlashcards) {
+    const data = safeParseJSON(aiRes.text) || fallbackFlashcards(disc, topic);
+    renderFlashcards(data.cards || []);
+  } else if (isQuiSuisJe) {
+    const data = safeParseJSON(aiRes.text) || fallbackQuiSuisJe(disc, topic);
+    renderQuiSuisJe(data);
+  } else {
+    const md = aiRes.text || buildSmartFallbackMarkdown(currentTool, disc, lvl, app, topic);
+    renderRichDocument(md, disc, lvl, app, topic);
+    if (currentTool.id === 'texte_trous') renderClozeAddon(topic);
+    if (currentTool.id === 'mots_meles') renderWordSearchAddon(topic);
+  }
+}
+
+/* ====== 5. OUTIL RÉEL 1 : DIAPORAMA 16:9 + EXPORT POWERPOINT (.PPTX) ====== */
+function fallbackSlides(disc, lvl, app, topic) {
+  return {
+    deckTitle: `${topic} — ${disc} (${lvl})`,
+    slides: [
+      { title: topic, bullets: [`Discipline : ${disc} • Niveau : ${lvl}`, `Méthode : ${app}`, `Objectif : Comprendre, analyser et appliquer les notions clés de « ${topic} »`], callout: "Présentation conçue avec Ingénierie Pédagogique Studio IA", notes: "Présentez le thème, annoncez l'objectif de la séance et recueillez les premières idées des élèves." },
+      { title: "1. Situation-problème & Accroche", bullets: [`Question directrice : Pourquoi étudier « ${topic} » aujourd'hui ?`, "Observation d'un document déclencheur ou d'un cas concret", "Recueil des hypothèses des élèves (5 min)"], callout: "Faites formuler 2 hypothèses au tableau avant de commencer le cours.", notes: "L'accroche contextualisée mobilise l'attention des élèves dès les premières minutes." },
+      { title: "2. Définitions & Notions fondamentales", bullets: [`Définition claire et adaptée au niveau ${lvl}`, "Acteurs, éléments ou mécanismes principaux", "Vocabulaire disciplinaire indispensable à retenir"], callout: "Astuce : demandez aux élèves de reformuler chaque notion avec leurs propres mots.", notes: "Vérifiez la compréhension du vocabulaire avant de passer à l'analyse." },
+      { title: "3. Analyse & Fonctionnement", bullets: ["Causes, étapes ou règles essentielles du phénomène étudié", "Mise en relation de 2 exemples concrets du programme", "Repérage des erreurs fréquentes à éviter"], callout: "Utilisez un schéma au tableau ou une carte pour ancrer visuellement.", notes: "Alternez explication courte (5 min) et questionnement oral actif." },
+      { title: "4. Activité pratique en classe (15 min)", bullets: ["Travail individuel ou en binômes sur un document / exercice", "Production guidée avec coups de pouce différenciés", "Mise en commun rapide et correction collective"], callout: "Objectif : 70 % d'activité élève pour ancrer durablement les acquis.", notes: "Circulez dans les rangs pour accompagner les élèves en difficulté." },
+      { title: "5. L'essentiel à retenir & Évaluation", bullets: ["Point clé 1 : Ce qu'il faut absolument comprendre", "Point clé 2 : La méthode ou l'exemple de référence", "Mini-défi de fin de séance : 3 questions flash de vérification"], callout: "Pour la prochaine séance : réviser la trace écrite et préparer 1 exemple.", notes: "Terminez par un quiz oral de 3 minutes pour valider l'acquisition." }
+    ]
+  };
+}
+
+function renderSlideDeck(data, disc, lvl) {
+  currentSlidesData = data;
+  currentSlideIdx = 0;
+  document.getElementById('pptxBtn').style.display = 'inline-flex';
+  lastPlainText = (data.slides || []).map((s, i) => `DIAPOSITIVE ${i+1} : ${s.title}\n- ${(s.bullets||[]).join('\n- ')}\nPoint clé : ${s.callout || ''}\nNotes : ${s.notes || ''}`).join('\n\n');
+  drawSlide();
+}
+
+function drawSlide() {
+  const iz = document.getElementById('interactiveZone');
+  const slides = currentSlidesData.slides || [];
+  if (!slides.length) return;
+  const s = slides[currentSlideIdx];
+  iz.style.display = 'block';
+  iz.innerHTML = `
+    <div class="slide-deck" id="slideDeckRoot">
+      <div class="slide-stage ${currentSlideTheme}" id="slideStage">
+        <div class="slide-top">
+          <span>🎓 ${escapeHtml(currentSlidesData.deckTitle || 'Présentation')}</span>
+          <span>Diapositive ${currentSlideIdx + 1} / ${slides.length}</span>
+        </div>
+        <div>
+          <div class="slide-title">${escapeHtml(s.title)}</div>
+          <ul class="slide-bullets">${(s.bullets || []).map(b => `<li>${escapeHtml(b)}</li>`).join('')}</ul>
+          ${s.callout ? `<div class="slide-callout">💡 ${escapeHtml(s.callout)}</div>` : ''}
+        </div>
+        <div class="slide-top" style="font-size:0.72rem;opacity:0.75;">
+          <span>Ingénierie Pédagogique Studio IA • M. Manima Jerry Charle</span>
+          <span>${currentSlideIdx + 1} / ${slides.length}</span>
+        </div>
+      </div>
+
+      <div class="slide-controls">
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-secondary" onclick="moveSlide(-1)" ${currentSlideIdx===0?'disabled':''}>◀ Précédent</button>
+          <button class="btn" onclick="moveSlide(1)" ${currentSlideIdx===slides.length-1?'disabled':''}>Suivant ▶</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-secondary" onclick="cycleSlideTheme()">🎨 Changer thème</button>
+          <button class="btn btn-success" onclick="fullscreenSlide()">🖥️ Plein écran</button>
+        </div>
+      </div>
+
+      ${s.notes ? `<div class="slide-notes"><strong>🗣️ Notes du présentateur :</strong> ${escapeHtml(s.notes)}</div>` : ''}
+
+      <div class="slide-thumbs">
+        ${slides.map((sl, i) => `<button class="slide-thumb ${i===currentSlideIdx?'active':''}" onclick="goSlide(${i})">${i+1}. ${escapeHtml(sl.title).slice(0,22)}...</button>`).join('')}
+      </div>
+    </div>`;
+}
+
+function moveSlide(delta) {
+  const len = currentSlidesData.slides.length;
+  currentSlideIdx = Math.max(0, Math.min(len - 1, currentSlideIdx + delta));
+  drawSlide();
+}
+function goSlide(i) { currentSlideIdx = i; drawSlide(); }
+function cycleSlideTheme() {
+  const themes = ['', 'theme-teal', 'theme-light'];
+  currentSlideTheme = themes[(themes.indexOf(currentSlideTheme) + 1) % themes.length];
+  drawSlide();
+}
+function fullscreenSlide() {
+  const el = document.getElementById('slideStage');
+  if (el && el.requestFullscreen) el.requestFullscreen();
+}
+
+function exportPPTX() {
+  if (!currentSlidesData || typeof PptxGenJS === 'undefined') {
+    return alert("Le module PowerPoint nécessite une connexion Internet active. Vous pouvez aussi utiliser le bouton Imprimer / PDF.");
+  }
+  const pptx = new PptxGenJS();
+  pptx.layout = 'LAYOUT_16x9';
+  pptx.author = 'M. Manima Jerry Charle — Ingénierie Pédagogique Studio IA';
+  pptx.title = currentSlidesData.deckTitle || 'Présentation';
+
+  (currentSlidesData.slides || []).forEach((s, idx) => {
+    const slide = pptx.addSlide();
+    const isCover = idx === 0;
+    slide.background = { color: isCover ? '1E3A8A' : 'F8FAFC' };
+
+    if (!isCover) {
+      slide.addShape(pptx.ShapeType.rect, { x:0, y:0, w:10, h:0.95, fill:{ color:'1E3A8A' } });
+      slide.addText(s.title || `Diapositive ${idx+1}`, { x:0.5, y:0.18, w:8.6, h:0.6, fontSize:22, bold:true, color:'FFFFFF', fontFace:'Calibri' });
+      slide.addText(`${idx+1}/${currentSlidesData.slides.length}`, { x:9.0, y:0.25, w:0.7, h:0.4, fontSize:12, color:'DBEAFE', align:'right' });
+    } else {
+      slide.addText(s.title || currentSlidesData.deckTitle, { x:0.7, y:1.1, w:8.6, h:1.2, fontSize:32, bold:true, color:'FFFFFF', fontFace:'Calibri' });
+    }
+
+    const bulletItems = (s.bullets || []).map(b => ({ text: b, options: { bullet: true, breakLine: true, paraSpaceAfter: 10 } }));
+    slide.addText(bulletItems, {
+      x: 0.65, y: isCover ? 2.4 : 1.25, w: 8.7, h: 2.9,
+      fontSize: isCover ? 16 : 17, color: isCover ? 'E0E7FF' : '0F172A', fontFace: 'Calibri', valign: 'top'
+    });
+
+    if (s.callout) {
+      slide.addShape(pptx.ShapeType.roundRect, { x:0.65, y:4.3, w:8.7, h:0.75, fill:{ color: isCover ? '312E81' : 'EFF6FF' }, line:{ color: isCover ? 'FACC15' : '4F46E5', width:1.5 } });
+      slide.addText(`💡 ${s.callout}`, { x:0.8, y:4.38, w:8.4, h:0.6, fontSize:13, italic:true, color: isCover ? 'FEF08A' : '1E3A8A', fontFace:'Calibri' });
+    }
+    slide.addText('Ingénierie Pédagogique Studio IA • M. Manima Jerry Charle', { x:0.5, y:5.25, w:9.0, h:0.3, fontSize:9, color: isCover ? '93C5FD' : '64748B' });
+    if (s.notes) slide.addNotes(s.notes);
+  });
+
+  const safeName = (currentSlidesData.deckTitle || 'presentation').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 40);
+  pptx.writeFile({ fileName: `${safeName}.pptx` });
+}
+
+/* ====== 6. OUTIL RÉEL 2 : QUIZ INTERACTIF JOUABLE ====== */
+function fallbackQuiz(disc, lvl, topic) {
+  return {
+    title: `Quiz interactif — ${topic} (${disc}, ${lvl})`,
+    questions: [
+      { q: `Quel est l'objectif principal lorsqu'on étudie « ${topic} » en ${disc} ?`, options: ["Mémoriser sans comprendre", "Comprendre les notions clés et savoir les appliquer", "Ignorer les exemples concrets", "Copier une réponse au hasard"], answerIndex: 1, explanation: "En pédagogie active et APC, l'objectif est de mobiliser les savoirs dans des situations concrètes." },
+      { q: `Quelle est la meilleure première étape pour analyser un document sur « ${topic} » ?`, options: ["Identifier la nature, l'auteur et le contexte", "Lire uniquement la dernière phrase", "Deviner la conclusion sans lire", "Sauter les chiffres et dates"], answerIndex: 0, explanation: "Tout travail rigoureux commence par l'identification précise de la source et du contexte." },
+      { q: `Comment vérifier la fiabilité d'une information liée à « ${topic} » ?`, options: ["Croiser plusieurs sources fiables et le cours", "Se fier à une seule rumeur", "Ne jamais relire ses calculs", "Ignorer les définitions"], answerIndex: 0, explanation: "Le croisement des sources et la vérification méthodique garantissent la rigueur scientifique." }
+    ]
+  };
+}
+
+function renderInteractiveQuiz(data) {
+  const iz = document.getElementById('interactiveZone');
+  const qs = data.questions || [];
+  let qIdx = 0, score = 0, answered = false;
+  lastPlainText = `${data.title}\n\n` + qs.map((q, i) => `${i+1}. ${q.q}\n` + q.options.map((o, j) => `  ${String.fromCharCode(65+j)}) ${o}`).join('\n') + `\nRéponse : ${q.options[q.answerIndex]} (${q.explanation})`).join('\n\n');
+
+  iz.style.display = 'block';
+  const drawQ = () => {
+    if (qIdx >= qs.length) {
+      const pct = Math.round((score / qs.length) * 100);
+      iz.innerHTML = `<div class="quiz-box" style="text-align:center;">
+        <div style="font-size:2.2rem;">🏆</div>
+        <h3 style="margin:6px 0;">Quiz terminé ! Score : ${score} / ${qs.length} (${pct} %)</h3>
+        <p style="color:var(--muted);margin-bottom:14px;">${pct >= 70 ? 'Excellente maîtrise du sujet !' : 'Bon entraînement — reprenez les explications pour consolider.'}</p>
+        <button class="btn" id="retryQuiz">🔄 Rejouer le quiz</button>
+      </div>`;
+      document.getElementById('retryQuiz').onclick = () => { qIdx = 0; score = 0; answered = false; drawQ(); };
+      return;
+    }
+    const item = qs[qIdx];
+    answered = false;
+    iz.innerHTML = `<div class="quiz-box">
+      <div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:700;color:var(--primary);">
+        <span>🎯 ${escapeHtml(data.title || 'Quiz en direct')}</span>
+        <span>Question ${qIdx + 1} / ${qs.length} • Score : ${score}</span>
+      </div>
+      <div class="quiz-q">${escapeHtml(item.q)}</div>
+      <div class="quiz-opts">${item.options.map((o, idx) => `<button class="quiz-opt" data-idx="${idx}">${String.fromCharCode(65+idx)}. ${escapeHtml(o)}</button>`).join('')}</div>
+      <div class="quiz-feedback" id="qFb"></div>
+      <div style="margin-top:12px;display:none;" id="qNextWrap"><button class="btn" id="qNextBtn">${qIdx === qs.length - 1 ? 'Voir le résultat 🏆' : 'Question suivante ▶'}</button></div>
+    </div>`;
+
+    iz.querySelectorAll('.quiz-opt').forEach(btn => {
+      btn.onclick = () => {
+        if (answered) return;
+        answered = true;
+        const chosen = Number(btn.dataset.idx);
+        const fb = document.getElementById('qFb');
+        iz.querySelectorAll('.quiz-opt').forEach((b, i) => {
+          b.disabled = true;
+          if (i === item.answerIndex) b.classList.add('correct');
+          else if (i === chosen) b.classList.add('wrong');
+        });
+        if (chosen === item.answerIndex) {
+          score++;
+          fb.style.background = '#dcfce7'; fb.style.color = '#14532d';
+          fb.innerHTML = `✅ <strong>Bonne réponse !</strong> ${escapeHtml(item.explanation || '')}`;
+        } else {
+          fb.style.background = '#fee2e2'; fb.style.color = '#7f1d1d';
+          fb.innerHTML = `❌ <strong>Réponse attendue : ${escapeHtml(item.options[item.answerIndex])}.</strong> ${escapeHtml(item.explanation || '')}`;
+        }
+        fb.style.display = 'block';
+        document.getElementById('qNextWrap').style.display = 'block';
+        document.getElementById('qNextBtn').onclick = () => { qIdx++; drawQ(); };
+      };
+    });
+  };
+  drawQ();
+}
+
+/* ====== 7. OUTIL RÉEL 3 : CARTE MENTALE VISUELLE ====== */
+function fallbackMindmap(disc, lvl, topic) {
+  return {
+    center: `${topic} (${disc} — ${lvl})`,
+    branches: [
+      { title: "1. Définitions clés", items: ["Notion centrale", "Mots de vocabulaire essentiels", "Repères de base"] },
+      { title: "2. Causes / Origines", items: ["Contexte d'apparition", "Facteurs déclencheurs", "Acteurs ou éléments impliqués"] },
+      { title: "3. Mécanismes & Exemples", items: ["Fonctionnement étape par étape", "Exemple concret étudié en classe", "Schéma ou date repère"] },
+      { title: "4. Conséquences & Enjeux", items: ["Impacts majeurs", "Applications pratiques", "Questions d'examen fréquentes"] }
+    ]
+  };
+}
+
+function renderMindmap(data) {
+  const iz = document.getElementById('interactiveZone');
+  const colors = ['#4f46e5', '#0d9488', '#d97706', '#7c3aed', '#dc2626', '#2563eb'];
+  const branches = data.branches || [];
+  lastPlainText = `CARTE MENTALE : ${data.center}\n\n` + branches.map(b => `• ${b.title}\n  - ${(b.items||[]).join('\n  - ')}`).join('\n\n');
+  iz.style.display = 'block';
+  iz.innerHTML = `<div class="mindmap-wrap">
+    <div class="mm-center">🧠 ${escapeHtml(data.center)}</div>
+    <div class="mm-branches">
+      ${branches.map((b, i) => `
+        <div class="mm-branch" style="border-top-color:${colors[i % colors.length]};">
+          <h4 style="color:${colors[i % colors.length]};">${escapeHtml(b.title)}</h4>
+          <ul>${(b.items || []).map(it => `<li>${escapeHtml(it)}</li>`).join('')}</ul>
+        </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+/* ====== 8. OUTIL RÉEL 4 : FLASHCARDS & QUI SUIS-JE ====== */
+function fallbackFlashcards(disc, topic) {
+  return {
+    cards: [
+      { q: `Définition essentielle de « ${topic} »`, a: `Concept clé de ${disc} à maîtriser avec un exemple concret.` },
+      { q: `Quel est le mécanisme ou la règle centrale sur « ${topic} » ?`, a: `Identifier les éléments en jeu, appliquer la méthode du cours et vérifier la cohérence.` },
+      { q: `Quelle erreur fréquente faut-il éviter sur « ${topic} » ?`, a: `Confondre un cas particulier avec la règle générale ou oublier de justifier.` }
+    ]
+  };
+}
+
+function renderFlashcards(cards) {
+  const iz = document.getElementById('interactiveZone');
+  if (!cards.length) return;
+  let idx = 0, flipped = false;
+  lastPlainText = cards.map((c, i) => `Carte ${i+1}\nQ : ${c.q}\nR : ${c.a}`).join('\n\n');
+  iz.style.display = 'block';
+  const draw = () => {
+    iz.innerHTML = `
+      <div class="flashcard ${flipped ? 'flipped' : ''}" id="fcBox">
+        <div style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.06em;opacity:0.7;margin-bottom:8px;">
+          ${flipped ? '✅ VERSO (RÉPONSE)' : `❓ RECTO — CARTE ${idx+1} / ${cards.length}`}
+        </div>
+        <div>${escapeHtml(flipped ? cards[idx].a : cards[idx].q)}</div>
+        <div style="font-size:0.74rem;color:var(--muted);margin-top:12px;">(Cliquez sur la carte pour la retourner)</div>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:center;">
+        <button class="btn btn-secondary" id="fcPrev">◀ Précédente</button>
+        <button class="btn" id="fcNext">Suivante ▶</button>
+      </div>`;
+    document.getElementById('fcBox').onclick = () => { flipped = !flipped; draw(); };
+    document.getElementById('fcPrev').onclick = () => { idx = (idx - 1 + cards.length) % cards.length; flipped = false; draw(); };
+    document.getElementById('fcNext').onclick = () => { idx = (idx + 1) % cards.length; flipped = false; draw(); };
+  };
+  draw();
+}
+
+function fallbackQuiSuisJe(disc, topic) {
+  return {
+    answer: topic,
+    clues: [
+      `Indice 1 (5 pts) : Je suis un thème majeur étudié en ${disc}.`,
+      `Indice 2 (4 pts) : On m'analyse à l'aide de documents, d'exemples ou d'expériences.`,
+      `Indice 3 (3 pts) : Je suis au programme de votre séquence actuelle.`,
+      `Indice 4 (2 pts) : Mon nom commence par « ${topic.slice(0, 3)}… ».`,
+      `Indice 5 (1 pt) : Je suis exactement le sujet saisi pour ce jeu !`
+    ],
+    summary: `Astuce : connectez votre clé API Gemini pour générer des devinettes historiques, scientifiques ou littéraires sur mesure.`
+  };
+}
+
+function renderQuiSuisJe(data) {
+  const iz = document.getElementById('interactiveZone');
+  const clues = data.clues || [];
+  let shown = 1, revealed = false;
+  lastPlainText = `JEU QUI SUIS-JE ?\n` + clues.join('\n') + `\nRéponse : ${data.answer}\n${data.summary || ''}`;
+  iz.style.display = 'block';
+  const draw = () => {
+    iz.innerHTML = `<div class="quiz-box">
+      <h3 style="margin-bottom:10px;">🔎 Jeu « Qui suis-je ? »</h3>
+      ${clues.slice(0, shown).map(c => `<div class="clue-card">${escapeHtml(c)}</div>`).join('')}
+      ${revealed ? `<div class="clue-card" style="background:#dcfce7;border-left-color:#16a34a;"><strong>🏆 Réponse : ${escapeHtml(data.answer)}</strong><br>${escapeHtml(data.summary || '')}</div>` : ''}
+      <div class="btn-row">
+        ${shown < clues.length && !revealed ? `<button class="btn" id="moreClue">💡 Indice suivant (${shown}/${clues.length})</button>` : ''}
+        ${!revealed ? `<button class="btn btn-success" id="revealAns">✅ Révéler la réponse</button>` : ''}
+      </div>
+    </div>`;
+    const mc = document.getElementById('moreClue');
+    if (mc) mc.onclick = () => { shown++; draw(); };
+    const ra = document.getElementById('revealAns');
+    if (ra) ra.onclick = () => { revealed = true; shown = clues.length; draw(); };
+  };
+  draw();
+}
+
+/* ====== 9. RENDU RICHE HTML (FICHES, TABLEAUX, EXAMENS, PLANS) ====== */
+function escapeHtml(str) {
+  return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function markdownToHtml(md) {
+  const lines = md.split('\n');
+  let html = '', inUl = false, inOl = false, inTable = false, tableHeaderDone = false;
+
+  const closeLists = () => {
+    if (inUl) { html += '</ul>'; inUl = false; }
+    if (inOl) { html += '</ol>'; inOl = false; }
+    if (inTable) { html += '</tbody></table>'; inTable = false; tableHeaderDone = false; }
+  };
+  const inline = (t) => escapeHtml(t)
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/`(.+?)`/g, '<code style="background:#f1f5f9;padding:1px 5px;border-radius:4px;">$1</code>');
+
+  for (let raw of lines) {
+    const line = raw.trim();
+    if (!line || /^={3,}$/.test(line) || /^-{3,}$/.test(line)) { closeLists(); continue; }
+
+    // Tableau Markdown
+    if (line.startsWith('|') && line.endsWith('|')) {
+      const cells = line.slice(1, -1).split('|').map(c => c.trim());
+      if (cells.every(c => /^:?-{2,}:?$/.test(c))) continue;
+      if (!inTable) {
+        if (inUl) { html += '</ul>'; inUl = false; }
+        if (inOl) { html += '</ol>'; inOl = false; }
+        html += '<table><thead><tr>' + cells.map(c => `<th>${inline(c)}</th>`).join('') + '</tr></thead><tbody>';
+        inTable = true; tableHeaderDone = true;
+      } else {
+        html += '<tr>' + cells.map(c => `<td>${inline(c)}</td>`).join('') + '</tr>';
+      }
+      continue;
+    } else if (inTable) {
+      html += '</tbody></table>'; inTable = false; tableHeaderDone = false;
+    }
+
+    if (line.startsWith('### ')) { closeLists(); html += `<h3>${inline(line.slice(4))}</h3>`; }
+    else if (line.startsWith('## ')) { closeLists(); html += `<h2>${inline(line.slice(3))}</h2>`; }
+    else if (line.startsWith('# ')) { closeLists(); html += `<h2>${inline(line.slice(2))}</h2>`; }
+    else if (line.startsWith('> ')) { closeLists(); html += `<blockquote>${inline(line.slice(2))}</blockquote>`; }
+    else if (/^[-•*]\s+/.test(line)) {
+      if (inOl) { html += '</ol>'; inOl = false; }
+      if (!inUl) { html += '<ul>'; inUl = true; }
+      html += `<li>${inline(line.replace(/^[-•*]\s+/, ''))}</li>`;
+    } else if (/^\d+\.\s+/.test(line)) {
+      if (inUl) { html += '</ul>'; inUl = false; }
+      if (!inOl) { html += '<ol>'; inOl = true; }
+      html += `<li>${inline(line.replace(/^\d+\.\s+/, ''))}</li>`;
+    } else {
+      closeLists();
+      html += `<p>${inline(line)}</p>`;
+    }
+  }
+  closeLists();
+  return html;
+}
+
+function renderRichDocument(md, disc, lvl, app, topic) {
+  lastPlainText = md;
+  const rich = document.getElementById('richOutput');
+  rich.style.display = 'block';
+  rich.innerHTML = `
+    <div class="doc-banner">
+      <div class="doc-banner-kicker">Ingénierie Pédagogique Studio IA • M. Manima Jerry Charle</div>
+      <h3>${escapeHtml(currentTool.icon)} ${escapeHtml(currentTool.title)} — ${escapeHtml(topic)}</h3>
+      <div class="doc-meta-chips">
+        <span class="doc-chip">📚 ${escapeHtml(disc)}</span>
+        <span class="doc-chip">🎓 ${escapeHtml(lvl)}</span>
+        <span class="doc-chip">🧭 ${escapeHtml(app)}</span>
+      </div>
+    </div>
+    <div class="doc-body">${markdownToHtml(md)}</div>`;
+}
+
+function buildSmartFallbackMarkdown(tool, disc, lvl, app, topic) {
+  if (tool.id === 'planification' || tool.id === 'sequence') {
+    return `## 1. Objectif général de la séquence
+Maîtriser les notions fondamentales de **${topic}** en ${disc} (${lvl}) selon l'approche **${app}**.
+
+## 2. Calendrier détaillé des séances
+| Séance | Thème & Activité élève | Support / Outil | Durée |
+| :--- | :--- | :--- | :--- |
+| **Séance 1** | Situation-problème & découverte de « ${topic} » | Document déclencheur + questionnement | 55 min |
+| **Séance 2** | Analyse guidée, manipulation et construction du savoir | Fiche d'activité différenciée | 55 min |
+| **Séance 3** | Synthèse (trace écrite) & jeu de consolidation | Carte mentale + Quiz en direct | 55 min |
+| **Séance 4** | Évaluation formative / sommative & remédiation | Devoir sur 20 + grille critériée | 55 min |
+
+## 3. Différenciation pédagogique
+- **Soutien :** Consignes découpées, lexique expliqué et coups de pouce guidés.
+- **Approfondissement :** Question ouverte d'esprit critique reliée à un cas concret.`;
+  }
+  return `## 1. Objectif pédagogique visé
+À l'issue de cette séance sur **${topic}** (${disc}, ${lvl}), l'élève sera capable d'expliquer les concepts essentiels et de les mobiliser dans une tâche concrète.
+
+## 2. Situation-problème (10 min)
+> Comment comprendre et expliquer concrètement « ${topic} » à partir d'une situation réelle de ${disc} ?
+
+## 3. Déroulement opérationnel (${tool.title})
+| Phase | Activité de l'enseignant & des élèves | Durée |
+| :--- | :--- | :--- |
+| **Découverte** | Observation d'un document déclencheur et hypothèses | 15 min |
+| **Production** | Réalisation de l'activité « ${tool.title} » (Soutien / Standard / Expert) | 20 min |
+| **Synthèse** | Formalisation de la trace écrite et 3 questions flash | 15 min |
+
+## 4. Critères de réussite (/20)
+- **Exactitude disciplinaire :** 8 points
+- **Méthode et structuration :** 6 points
+- **Expression et esprit critique :** 6 points`;
+}
+
+function renderClozeAddon(topic) {
+  const iz = document.getElementById('interactiveZone');
+  const safe = topic.replace(/'/g, '');
+  iz.style.display = 'block';
+  iz.innerHTML = `<div class="quiz-box">
+    <strong>🧩 Exercice interactif — Texte à trous :</strong><br><br>
+    Dans ce cours, l'étude de <input id="t1" style="width:160px;display:inline;" placeholder="thème..."> permet de développer une <input id="t2" style="width:150px;display:inline;" placeholder="compétence..."> solide.
+    <div style="margin-top:10px;"><button class="btn" onclick="checkCloze('${safe}')">Vérifier mes réponses</button> <span id="clozeRes" style="font-weight:700;margin-left:8px;"></span></div>
+  </div>`;
+}
+function checkCloze(expected) {
+  const v1 = document.getElementById('t1').value.trim().toLowerCase();
+  const v2 = document.getElementById('t2').value.trim().toLowerCase();
+  const ok = v1.length > 1 && v2.includes('comp');
+  document.getElementById('clozeRes').textContent = ok ? '✅ Bravo !' : `💡 Indice : « ${expected} » et « compétence »`;
+}
+
+function renderWordSearchAddon(topic) {
+  const iz = document.getElementById('interactiveZone');
+  const word = topic.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z]/g,'').toUpperCase().slice(0,8) || 'SAVOIR';
+  const alpha = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  let cells = [];
+  for (let r=0; r<10; r++) {
+    for (let c=0; c<10; c++) {
+      cells.push(r===2 && c>=1 && c<1+word.length ? word[c-1] : alpha[Math.floor(Math.random()*26)]);
+    }
+  }
+  iz.style.display = 'block';
+  iz.innerHTML = `<div class="quiz-box"><strong>🔤 Grille Mots Mêlés interactive (cliquez sur les lettres pour surligner « ${word} ») :</strong><br><br>
+    <div class="word-grid">${cells.map(l=>`<div class="word-cell" onclick="this.classList.toggle('picked')">${l}</div>`).join('')}</div></div>`;
+}
+
+/* ====== 10. EXPORTS PROPRES (WORD, COPIER, AUDIO) ====== */
+function copyOutput() {
+  if (!lastPlainText) return;
+  navigator.clipboard.writeText(lastPlainText);
+  alert('Contenu copié dans le presse-papiers !');
+}
+
+function downloadWord() {
+  const rich = document.getElementById('richOutput');
+  const htmlBody = (rich && rich.style.display !== 'none')
+    ? rich.innerHTML
+    : `<h2>${escapeHtml(currentTool.title)}</h2><pre style="font-family:Calibri,Arial;white-space:pre-wrap;">${escapeHtml(lastPlainText)}</pre>`;
+  const docHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.5;color:#0f172a;} h2,h3{color:#1e3a8a;} table{width:100%;border-collapse:collapse;margin:10px 0;} th{background:#1e293b;color:#fff;padding:6px;border:1px solid #cbd5e1;} td{padding:6px;border:1px solid #cbd5e1;}</style></head><body>${htmlBody}</body></html>`;
+  const blob = new Blob(['\ufeff' + docHtml], { type: 'application/msword;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${currentTool.id}_ingenierie_pedagogique.doc`;
+  a.click();
+}
+
+function speakOutput() {
+  if (!lastPlainText || !('speechSynthesis' in window)) return alert('Synthèse vocale indisponible.');
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(lastPlainText.replace(/[#*|]/g, ' ').slice(0, 750));
+  u.lang = 'fr-FR';
+  window.speechSynthesis.speak(u);
+}
+
+/* ====== 11. CHATBOT ACTIF ====== */
+function toggleChat() { document.getElementById('chatPanel').classList.toggle('open'); }
+function sendQuick(text) { document.getElementById('chatInput').value = text; sendChat(); }
+
+async function sendChat() {
+  const inp = document.getElementById('chatInput');
+  const q = inp.value.trim();
+  if (!q) return;
+  inp.value = '';
+  const panel = document.getElementById('chatPanel');
+  if (!panel.classList.contains('open')) panel.classList.add('open');
+
+  appendMsg(q, 'user');
+  const aiRes = await callAI(`Tu es l'assistant pédagogique gratuit de Studio IA (M. Manima Jerry Charle). Réponds de façon concise, claire et pratique en français à : ${q}`);
+  if (aiRes.text) { appendMsg(aiRes.text, 'bot'); return; }
+
+  const low = q.toLowerCase();
+  let ans = `Ouvrez l'un de nos outils visuels (Diapositives PowerPoint, Quiz en direct, Carte mentale, Flashcards) ou précisez votre discipline (Sciences, Sciences Humaines, Arts, Langues).`;
+  if (low.includes('science') || low.includes('math') || low.includes('svt') || low.includes('physique')) {
+    ans = `Outils gratuits Sciences :\n• GeoGebra (géométrie & fonctions)\n• PhET (expériences virtuelles)\n• Desmos (graphiques)\n• Khan Academy (remédiation).`;
+  } else if (low.includes('langue') || low.includes('anglais') || low.includes('espagnol')) {
+    ans = `Outils gratuits Langues :\n• Forvo (prononciation native)\n• Edpuzzle (vidéos questionnées)\n• Wordwall & Flashcards.`;
+  } else if (low.includes('prompt')) {
+    ans = `Méthode R.C.O.F.C. :\n1. Rôle\n2. Contexte (classe, âge, durée)\n3. Objectif\n4. Format\n5. Contraintes (zéro donnée élève).`;
+  } else if (low.includes('apc')) {
+    ans = `Leçon APC :\n1. Situation-problème\n2. Activités de découverte\n3. Synthèse / Trace écrite\n4. Exercices d'intégration\n5. Remédiation.`;
+  }
+  appendMsg(ans, 'bot');
+}
+
+function appendMsg(text, who) {
+  const box = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = `msg ${who}`;
+  div.textContent = text;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function startVoice() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return alert('La dictée vocale fonctionne sur Chrome / Edge.');
+  const rec = new SR();
+  rec.lang = 'fr-FR';
+  rec.onresult = e => { document.getElementById('chatInput').value = e.results[0][0].transcript; sendChat(); };
+  rec.start();
+}
+
+/* ====== 12. FLÈCHES CLAVIER (HAUT/BAS + GAUCHE/DROITE POUR DIAPOS) ====== */
+document.addEventListener('keydown', (e) => {
+  const tag = document.activeElement.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if (currentSlidesData && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+    e.preventDefault();
+    moveSlide(e.key === 'ArrowRight' ? 1 : -1);
+    return;
+  }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    const step = e.key === 'ArrowDown' ? 120 : -120;
+    const openModal = document.querySelector('.modal-backdrop.open .modal');
+    if (openModal) openModal.scrollBy({ top: step, behavior: 'smooth' });
+    else window.scrollBy({ top: step, behavior: 'smooth' });
+  }
+});
+
+renderTools();
+</script>
+</body>
+</html>
